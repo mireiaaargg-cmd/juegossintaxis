@@ -1,0 +1,270 @@
+```html id="sintaxismn"
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Sintaxis Mireia y Noelia</title>
+
+<style>
+body{
+  font-family: Arial;
+  background: linear-gradient(135deg,#141e30,#243b55);
+  color:white;
+  text-align:center;
+}
+
+.card{
+  background:white;
+  color:black;
+  padding:25px;
+  border-radius:20px;
+  max-width:700px;
+  margin:40px auto;
+  box-shadow:0 10px 40px rgba(0,0,0,0.4);
+}
+
+.opcion{
+  display:block;
+  width:90%;
+  margin:8px auto;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:#eee;
+  transition:0.2s;
+}
+
+.opcion:hover{
+  background:#ddd;
+}
+
+.correcto{ background:#4CAF50 !important; color:white; }
+.incorrecto{ background:#e74c3c !important; color:white; }
+
+.barra{
+  height:10px;
+  background:#ccc;
+  border-radius:10px;
+}
+
+.progreso{
+  height:10px;
+  background:#243b55;
+  width:0%;
+  border-radius:10px;
+  transition:0.3s;
+}
+
+#explicacion{
+  margin-top:15px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Sintaxis Mireia y Noelia</h1>
+
+<div class="card">
+
+  <div class="barra"><div id="progreso" class="progreso"></div></div>
+
+  <h2 id="oracion"></h2>
+  <p id="pregunta"></p>
+
+  <div id="opciones"></div>
+
+  <p id="explicacion"></p>
+  <p id="puntos"></p>
+
+</div>
+
+<script>
+
+const oracionEl = document.getElementById("oracion");
+const preguntaEl = document.getElementById("pregunta");
+const opcionesEl = document.getElementById("opciones");
+const explicacionEl = document.getElementById("explicacion");
+const progresoEl = document.getElementById("progreso");
+const puntosEl = document.getElementById("puntos");
+
+let preguntas = [
+{
+oracion:"Cuando llegues a casa, llámame porque te necesito.",
+pregunta:"Tipo de oración global",
+opciones:[
+"compuesta por subordinación",
+"simple",
+"coordinada copulativa"
+],
+correcta:"compuesta por subordinación",
+explicacion:"Hay subordinada temporal y causal."
+},
+{
+oracion:"Cuando llegues a casa, llámame porque te necesito.",
+pregunta:"Tipo de subordinada 'cuando llegues a casa'",
+opciones:[
+"subordinada adverbial de tiempo",
+"subordinada sustantiva",
+"coordinada"
+],
+correcta:"subordinada adverbial de tiempo",
+explicacion:"Indica momento temporal."
+},
+{
+oracion:"Quiero que vengas conmigo.",
+pregunta:"Función de 'que vengas conmigo'",
+opciones:[
+"CD (complemento directo)",
+"CC de lugar",
+"Sujeto"
+],
+correcta:"CD (complemento directo)",
+explicacion:"Es lo que se quiere."
+},
+{
+oracion:"El libro que compré es interesante.",
+pregunta:"Tipo de subordinada 'que compré'",
+opciones:[
+"adjetiva especificativa",
+"adverbial",
+"sustantiva"
+],
+correcta:"adjetiva especificativa",
+explicacion:"Complementa a 'libro'."
+},
+{
+oracion:"Aunque llueva, iremos al parque.",
+pregunta:"Tipo de subordinada",
+opciones:[
+"concesiva",
+"causal",
+"final"
+],
+correcta:"concesiva",
+explicacion:"No impide la acción principal."
+},
+{
+oracion:"Pedro estudia y María trabaja.",
+pregunta:"Tipo de coordinación",
+opciones:[
+"copulativa",
+"adversativa",
+"disyuntiva"
+],
+correcta:"copulativa",
+explicacion:"Suma acciones con 'y'."
+},
+{
+oracion:"Pedro vino pero se fue pronto.",
+pregunta:"Tipo de coordinación",
+opciones:[
+"adversativa",
+"copulativa",
+"explicativa"
+],
+correcta:"adversativa",
+explicacion:"Contraposición con 'pero'."
+},
+{
+oracion:"Dime si vendrás mañana.",
+pregunta:"Tipo de subordinada",
+opciones:[
+"sustantiva interrogativa indirecta",
+"adjetiva",
+"adverbial causal"
+],
+correcta:"sustantiva interrogativa indirecta",
+explicacion:"Introduce pregunta indirecta."
+},
+{
+oracion:"Hazlo como te dije.",
+pregunta:"Tipo de subordinada",
+opciones:[
+"adverbial de modo",
+"adjetiva",
+"causal"
+],
+correcta:"adverbial de modo",
+explicacion:"Indica cómo hacerlo."
+},
+{
+oracion:"Te llamaré cuando termine.",
+pregunta:"Tipo de subordinada",
+opciones:[
+"adverbial de tiempo",
+"adjetiva",
+"sustantiva"
+],
+correcta:"adverbial de tiempo",
+explicacion:"Indica momento."
+}
+];
+
+let i = 0;
+let puntos = 0;
+
+function cargar(){
+  let p = preguntas[i];
+
+  oracionEl.innerText = p.oracion;
+  preguntaEl.innerText = p.pregunta;
+  opcionesEl.innerHTML = "";
+  explicacionEl.innerText = "";
+
+  p.opciones.forEach(op=>{
+    let btn = document.createElement("button");
+    btn.innerText = op;
+    btn.classList.add("opcion");
+
+    btn.onclick = ()=> comprobar(btn, op);
+
+    opcionesEl.appendChild(btn);
+  });
+
+  progresoEl.style.width = (i/preguntas.length)*100 + "%";
+}
+
+function comprobar(btn, respuesta){
+  let p = preguntas[i];
+  let botones = opcionesEl.querySelectorAll("button");
+
+  botones.forEach(b=>b.disabled=true);
+
+  if(respuesta === p.correcta){
+    btn.classList.add("correcto");
+    puntos++;
+  }else{
+    btn.classList.add("incorrecto");
+
+    botones.forEach(b=>{
+      if(b.innerText === p.correcta){
+        b.classList.add("correcto");
+      }
+    });
+
+    explicacionEl.innerText = p.explicacion;
+  }
+
+  puntosEl.innerText = "Puntos: " + puntos;
+
+  setTimeout(()=>{
+    i++;
+    if(i < preguntas.length){
+      cargar();
+    }else{
+      document.querySelector(".card").innerHTML =
+        "<h2>🎉 Fin del juego</h2><p>Puntuación: "+puntos+"/10</p>";
+    }
+  },2000);
+}
+
+cargar();
+
+</script>
+
+</body>
+</html>
+```
